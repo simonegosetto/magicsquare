@@ -144,4 +144,24 @@ I segnali da misurare nei test si leggono così: `rejectedMoves` dice se le moss
 Una mossa non valida restituisce un codice (`MoveError`); una configurazione impossibile lancia `EngineError` con un `code` stabile.
 Chi cambia il generatore dei livelli o le regole aumenta `ENGINE_VERSION`: un test fissa il livello prodotto da un seed noto.
 
-Il risolutore si importa da `@magicsquare/engine/solver`.
+## Risolutore
+
+Si importa da `@magicsquare/engine/solver` e lavora su uno stato del motore, a inizio partita o a metà.
+
+| Funzione | Cosa fa |
+| --- | --- |
+| `solve(state, options?)` | Miglior seguito possibile, entro un tempo massimo (`timeLimitMs`, predefinito 1000) |
+| `estimateDifficulty(state, solution, options?)` | Segnali per stimare la difficoltà |
+
+| `status` | Significato |
+| --- | --- |
+| `optimal` | Ottimo dimostrato |
+| `feasible` | Migliore trovato entro i limiti, forse migliorabile |
+| `unsolvable` | Dimostrato che non c'è soluzione |
+| `unknown` | Limiti raggiunti senza trovare una soluzione né escluderla |
+
+- `winnable` dice se la partita si può vincere (`null` = non dimostrato). In `longest-path` vincere vuol dire toccare tutte le caselle: un percorso può essere ottimo e la griglia non completabile.
+- Con più obiettivi, il minimo da usare per `Level.moveLimit` è `solve(...).jumps` sul livello senza limite, quando `status` è `optimal`.
+- Con `timeLimitMs` il risultato può cambiare da una macchina all'altra. Per averlo riproducibile usare `timeLimitMs: null` e `nodeLimit`.
+- Le mosse vengono dal motore. Il risolutore dà per scontato solo che non si ripassi su una casella e che i salti possibili non cambino durante la partita.
+- I segnali di difficoltà (scelte forzate, mosse disponibili, vicoli ciechi e vittorie giocando a caso) sono una stima: non misurano la difficoltà percepita e vanno confrontati con le partite registrate.
