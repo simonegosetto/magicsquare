@@ -25,7 +25,7 @@ header, footer { display: grid; gap: 8px; text-align: center; }
 #counter { color: var(--muted); font-variant-numeric: tabular-nums; }
 #board { flex: 1 1 auto; min-height: 240px; position: relative; overflow: hidden; }
 #board canvas { position: absolute; inset: 0; touch-action: none; }
-#message { min-height: 2.8em; display: grid; place-items: center; text-wrap: balance; }
+#message { min-height: 4.2em; display: grid; place-items: center; text-wrap: balance; }
 #message[data-tone="end"] { font-weight: 600; }
 .variants, .actions { display: flex; gap: 8px; }
 .variants button, .actions button { flex: 1; }
@@ -50,7 +50,8 @@ button[aria-pressed="true"], button.primary {
 details { color: var(--muted); font-size: 0.9rem; }
 details[open] { display: grid; gap: 8px; }
 summary { cursor: pointer; padding: 6px; }
-details button { margin-top: 8px; width: 100%; }
+details > * + * { margin-top: 10px; }
+details button { width: 100%; }
 [hidden] { display: none !important; }
 label { display: flex; align-items: center; justify-content: center; gap: 8px; }
 select { min-height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: inherit; }

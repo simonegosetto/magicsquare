@@ -8,6 +8,8 @@ export interface BoardView {
   readonly height: number;
   /** Caselle toccate, in ordine. L'ultima è la posizione attuale. */
   readonly path: readonly Cell[];
+  /** Numero della prima casella. 0 (non scritto) se la partenza è già data: così i numeri contano le mosse. */
+  readonly firstNumber: 0 | 1;
   readonly available: readonly Cell[];
   readonly targets: readonly Cell[];
   readonly obstacles: readonly Cell[];
@@ -21,6 +23,7 @@ export function toView(state: GameState): BoardView {
     width: state.size.width,
     height: state.size.height,
     path: state.path,
+    firstNumber: state.level.start ? 0 : 1,
     available: state.result ? [] : legalMoves(state),
     targets: state.level.targets,
     obstacles: state.level.blocked,

@@ -117,6 +117,7 @@ export class BoardScene extends Phaser.Scene {
     for (const s of this.cells.values()) {
       this.tweens.killTweensOf(s.box);
       s.box.destroy();
+      s.label.destroy();
     }
     this.cells.clear();
 
@@ -132,9 +133,10 @@ export class BoardScene extends Phaser.Scene {
         const { x, y } = this.centerOf(pos);
         const tile = this.add.graphics();
         const label = this.add
-          .text(0, 0, '', { fontFamily: FONT, fontStyle: '600', fontSize: Math.round(this.cellSize * 0.32) })
-          .setOrigin(0.5);
-        const box = this.add.container(x, y, [tile, label]);
+          .text(x, y, '', { fontFamily: FONT, fontStyle: '600', fontSize: Math.round(this.cellSize * 0.32) })
+          .setOrigin(0.5)
+          .setDepth(10);
+        const box = this.add.container(x, y, [tile]);
         this.cells.set(cellKey(pos), { pos, box, tile, label });
       }
     }
@@ -144,7 +146,7 @@ export class BoardScene extends Phaser.Scene {
   private draw(): void {
     const view = this.view;
     if (!view || this.cells.size === 0) return;
-    const order = new Map(view.path.map((c, i) => [cellKey(c), i + 1]));
+    const order = new Map(view.path.map((c, i) => [cellKey(c), i + view.firstNumber]));
     const available = new Set(view.available.map(cellKey));
     const targets = new Set(view.targets.map(cellKey));
     const obstacles = new Set(view.obstacles.map(cellKey));
@@ -160,7 +162,7 @@ export class BoardScene extends Phaser.Scene {
       const half = this.cellSize * 0.45;
       const radius = this.cellSize * 0.14;
       const stroke = Math.max(2, this.cellSize * 0.045);
-      const fill = isCurrent ? COLOR.current : step ? COLOR.visited : obstacles.has(key) ? COLOR.obstacle : COLOR.empty;
+      const fill = isCurrent ? COLOR.current : step !== undefined ? COLOR.visited : obstacles.has(key) ? COLOR.obstacle : COLOR.empty;
 
       g.fillStyle(fill, 1).fillRoundedRect(-half, -half, half * 2, half * 2, radius);
       if (available.has(key)) {
@@ -169,14 +171,14 @@ export class BoardScene extends Phaser.Scene {
         g.fillStyle(COLOR.available, hot ? 0.45 : 0.16).fillRoundedRect(-half, -half, half * 2, half * 2, radius);
         g.lineStyle(stroke, COLOR.available, 1).strokeRoundedRect(-half, -half, half * 2, half * 2, radius);
         if (!isTarget) g.fillStyle(COLOR.available, 1).fillCircle(0, 0, this.cellSize * (hot ? 0.14 : 0.09));
-      } else if (!step && !obstacles.has(key)) {
+      } else if (step === undefined && !obstacles.has(key)) {
         g.lineStyle(Math.max(1, stroke / 2), COLOR.emptyStroke, 1).strokeRoundedRect(-half, -half, half * 2, half * 2, radius);
       }
       if (isTarget) {
         const r = this.cellSize * 0.3;
         const ink = isCurrent ? 0x1a2233 : COLOR.target;
         g.lineStyle(stroke, ink, 1).strokeCircle(0, 0, r);
-        if (!step) g.fillStyle(ink, 1).fillCircle(0, 0, r * 0.45);
+        if (step === undefined) g.fillStyle(ink, 1).fillCircle(0, 0, r * 0.45);
       }
       if (deadEnds.has(key)) {
         g.lineStyle(stroke, COLOR.deadEnd, 1).strokeRoundedRect(-half, -half, half * 2, half * 2, radius);

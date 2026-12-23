@@ -7,7 +7,6 @@ import {
   type GameRecord,
   type GameState,
   type MoveError,
-  type RecordedMove,
   type RejectedMove,
   type Variant,
 } from '@magicsquare/engine';
@@ -32,7 +31,7 @@ export class Session {
   state: GameState;
   private readonly startedAt = new Date().toISOString();
   private readonly t0 = performance.now();
-  private readonly moves: RecordedMove[] = [];
+  private readonly moveTimes: number[] = [];
   private readonly rejected: RejectedMove[] = [];
   private endedAt: number | null = null;
 
@@ -52,7 +51,7 @@ export class Session {
       if (!this.state.result) this.rejected.push({ x, y, t, error: result.error });
       return result.error;
     }
-    this.moves.push({ x, y, t });
+    this.moveTimes.push(t);
     this.state = result.state;
     if (this.state.result) this.endedAt = t;
     return null;
@@ -60,7 +59,7 @@ export class Session {
 
   /** Falso finché nessuno ha toccato la griglia: una partita così non va registrata. */
   get touched(): boolean {
-    return this.moves.length + this.rejected.length > 0;
+    return this.moveTimes.length + this.rejected.length > 0;
   }
 
   /** La partita com'è adesso. Se è ancora in corso risulta abbandonata. */
@@ -72,7 +71,7 @@ export class Session {
       sessionId: playerId,
       startedAt: this.startedAt,
       durationMs: this.endedAt ?? this.elapsed(),
-      moves: this.moves,
+      moveTimes: this.moveTimes,
       rejectedMoves: this.rejected,
     });
   }
