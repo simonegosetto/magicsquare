@@ -80,21 +80,22 @@ Ogni partita è un oggetto JSON (`GameRecord` in `packages/engine/src/types.ts`)
     "moveSlack": 2
   },
   "level": {
-    "start": { "x": 0, "y": 0 },
+    "start": { "x": 3, "y": 1 },
     "blocked": [],
-    "targets": [{ "x": 1, "y": 0 }],
-    "moveLimit": 5
+    "targets": [{ "x": 4, "y": 4 }],
+    "moveLimit": 6
   },
   "startedAt": "2026-12-23T09:00:00.000Z",
   "durationMs": 6100,
   "sessionId": "k3f9",
   "moves": [
-    { "x": 3, "y": 0, "t": 1800 },
-    { "x": 1, "y": 2, "t": 3900 },
-    { "x": 4, "y": 2, "t": 4700 }
+    { "x": 0, "y": 1, "t": 1800 },
+    { "x": 2, "y": 3, "t": 3900 },
+    { "x": 4, "y": 1, "t": 4700 },
+    { "x": 4, "y": 4, "t": 6100 }
   ],
-  "rejectedMoves": [{ "x": 1, "y": 0, "t": 900, "error": "cell_not_reachable" }],
-  "result": { "outcome": "abandoned", "reason": "player_quit", "visited": 4, "jumps": 3 }
+  "rejectedMoves": [{ "x": 4, "y": 4, "t": 900, "error": "cell_not_reachable" }],
+  "result": { "outcome": "won", "reason": "targets_reached", "visited": 5, "jumps": 4 }
 }
 ```
 
@@ -139,5 +140,8 @@ I segnali da misurare nei test si leggono così: `rejectedMoves` dice se le moss
 | `abandonGame(state)` | Chiude la partita per abbandono |
 | `createRecord(state, info)` | Partita registrata, da una partita finita |
 | `replayGame(record)` | Rigioca una partita e verifica che l'esito torni |
+
+Una mossa non valida restituisce un codice (`MoveError`); una configurazione impossibile lancia `EngineError` con un `code` stabile.
+Chi cambia il generatore dei livelli o le regole aumenta `ENGINE_VERSION`: un test fissa il livello prodotto da un seed noto.
 
 Il risolutore si importa da `@magicsquare/engine/solver`.
