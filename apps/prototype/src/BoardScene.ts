@@ -133,7 +133,7 @@ export class BoardScene extends Phaser.Scene {
         const { x, y } = this.centerOf(pos);
         const tile = this.add.graphics();
         const label = this.add
-          .text(x, y, '', { fontFamily: FONT, fontStyle: '600', fontSize: Math.round(this.cellSize * 0.32) })
+          .text(x, y, '', { fontFamily: FONT, fontStyle: '600', fontSize: Math.max(1, Math.round(this.cellSize * 0.32)) })
           .setOrigin(0.5)
           .setDepth(10);
         const box = this.add.container(x, y, [tile]);
@@ -213,8 +213,7 @@ export class BoardScene extends Phaser.Scene {
       s.tile.setAlpha(1);
       if (available.has(key)) boxes.push(s.tile);
     }
-    // All'inizio sono libere tutte: farle pulsare insieme sarebbe solo rumore.
-    if (boxes.length === 0 || boxes.length === this.cells.size) return;
+    if (boxes.length === 0) return;
     this.pulse = this.tweens.add({
       targets: boxes, alpha: 0.65, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.easeInOut',
     });

@@ -8,34 +8,51 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <header>
-      <div class="variants" role="group" aria-label="Variante di gioco">
-        <button type="button" data-variant="longest-path">Percorso lungo</button>
-        <button type="button" data-variant="target">Bersaglio</button>
+    <section id="setup" class="screen">
+      <h1>Magic Square</h1>
+      <div class="row" role="group" aria-label="Gioco">
+        <button type="button" data-variant="longest-path">Percorso più lungo</button>
+        <button type="button" data-variant="target">Raggiungi l'obiettivo</button>
       </div>
-      <p id="goal"></p>
-      <p id="counter" aria-live="polite"></p>
-    </header>
-    <main id="board"></main>
-    <footer>
-      <p id="message" role="status"></p>
-      <div class="actions">
-        <button type="button" id="retry">Riprova</button>
-        <button type="button" id="next">Nuova griglia</button>
+      <div id="setup-size" hidden>
+        <div class="row" role="group" aria-label="Griglia">
+          <button type="button" data-side="5">5×5</button>
+          <button type="button" data-side="7">7×7</button>
+        </div>
+        <button type="button" id="start" class="primary">Inizia</button>
       </div>
+      <p id="setup-error" role="alert"></p>
       <details>
         <summary>Per chi conduce la prova</summary>
-        <label>Griglia
-          <select id="size">
-            <option value="5">5 × 5</option>
-            <option value="7">7 × 7</option>
-          </select>
+        <label>Seed
+          <input id="seed" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="casuale" />
         </label>
         <button type="button" id="new-player">Nuova persona</button>
+        <p id="player"></p>
         <p id="saved"></p>
         <button type="button" id="export">Esporta le partite</button>
       </details>
-    </footer>
+    </section>
+
+    <section id="game" class="screen" hidden>
+      <header>
+        <p id="goal"></p>
+        <p id="counter" aria-live="polite"></p>
+      </header>
+      <main id="board"></main>
+      <footer>
+        <div id="message" role="status">
+          <h2 id="title"></h2>
+          <p id="text"></p>
+          <p id="summary"></p>
+        </div>
+        <div class="row">
+          <button type="button" id="retry">Riprova questo puzzle</button>
+          <button type="button" id="next">Nuovo puzzle</button>
+        </div>
+        <button type="button" id="back" class="quiet">Torna alla scelta</button>
+      </footer>
+    </section>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

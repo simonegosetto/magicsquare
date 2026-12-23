@@ -24,6 +24,7 @@ export function mountBoard(parent: HTMLElement): Promise<BoardScene> {
       scene,
     });
     new ResizeObserver(() => {
+      if (parent.clientWidth === 0) return; // schermata nascosta
       const { width, height } = size();
       if (game.isBooted && (width !== game.scale.width || height !== game.scale.height)) {
         game.scale.resize(width, height);

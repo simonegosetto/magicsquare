@@ -37,25 +37,47 @@ Le mosse vengono da `legacy/src/assets/data/coordinates.json`. Quel file ha un r
 | `longest-path` | Toccare più caselle possibile | Tutte toccate: vinta. Nessuna mossa: finisce con un punteggio |
 | `target` | Raggiungere l'obiettivo con poche mosse | Obiettivo raggiunto: vinta. Mosse finite o nessuna mossa: persa |
 
-### Provvisorie, da fissare in `docs/`
+### Decise per il primo playtest
 
-Sono tutte configurabili in `Rules` (`packages/engine/src/types.ts`).
+Il design è in `docs/`; i valori predefiniti sono in `defaultRules` (`packages/engine/src/rules.ts`).
+
+| Regola | Campo | Valore |
+| --- | --- | --- |
+| Partenza, in entrambe le varianti | `start` | `seeded`: la decide il seed |
+| Caselle bloccate, in entrambe le varianti | `blockedCount` | 0 |
+| Obiettivo raggiunto con l'ultima mossa | nessuno | È una vittoria: si valuta prima dell'esaurimento delle mosse |
+| Griglia completata in `longest-path` | nessuno | È una vittoria, `board_completed` |
+| Numero di obiettivi | `targetCount` | 1 |
+
+### Provvisorie
+
+Si cambiano da `Rules` (`packages/engine/src/types.ts`).
 
 | Regola | Campo | Valore attuale |
 | --- | --- | --- |
-| Partenza in `longest-path` | `start` | `free`: la sceglie il giocatore, come nel vecchio gioco |
-| Partenza in `target` | `start` | `seeded`: la decide il seed |
-| Caselle bloccate | `blockedCount` | 0 |
-| Numero di obiettivi | `targetCount` | 1 |
 | Distanza minima dell'obiettivo | `minTargetDistance` | 3 salti |
 | Salti oltre al minimo | `moveSlack` | 2 |
 | Annullare una mossa | nessuno | Non previsto |
 | Punteggio | nessuno | Solo caselle toccate e salti fatti |
 
-Due conseguenze da tenere presenti nel design:
+Da tenere presente nel design:
 
-- In `longest-path`, con partenza libera e nessuna casella bloccata, il seed non cambia nulla: la griglia è sempre la stessa.
+- Senza caselle bloccate il seed decide solo la partenza in `longest-path` (25 possibili su 5x5, 49 su 7x7) e partenza più obiettivo in `target`. Seed diversi possono quindi dare lo stesso puzzle: «Nuovo puzzle» nel prototipo scarta quelli uguali al puzzle in corso.
+- In `longest-path` la griglia si può completare da qualunque partenza, sia su 5x5 sia su 7x7, verificato con il risolutore. Il massimo teorico è quindi sempre 25 o 49.
+- In `target` il limite di mosse è la distanza minima più `moveSlack`, quindi ogni puzzle generato ha una soluzione.
+- La partenza libera (`start: 'free'`) resta disponibile nel motore per `longest-path`, ma il prototipo non la usa.
 - Il lato minimo è 5. Sulle griglie 3x3 e 4x4 le mosse non collegano tutte le caselle, quindi completarle è impossibile.
+
+### Per Codex: da aggiornare in `docs/`
+
+Le quattro regole decise sono già nei documenti. Restano questi punti, dove il prototipo ha dovuto scegliere:
+
+1. **Etichetta «Obiettivo: [casella]»** (`flusso-prototipo.md`, 2). Le caselle non hanno nome sul tabellone, quindi il prototipo mostra «Obiettivo: ◎», lo stesso simbolo della casella. Confermare o proporre altro.
+2. **Azioni durante la partita** (`flusso-prototipo.md`, 2 e 3). «Riprova questo puzzle» e «Nuovo puzzle» sono visibili anche a partita in corso, insieme a «Torna alla scelta». La partita lasciata a metà è registrata come `abandoned`. Confermare o limitarle al risultato.
+3. **Caselle segnate con ✕** (`flusso-prototipo.md`, 3). Quando non restano mosse, il prototipo segna le caselle a portata di salto già usate. Aggiungerle al flusso o toglierle.
+4. **Spazio per chi conduce la prova** (`playtest.md`, Preparazione). Nella schermata iniziale si imposta il seed, si passa a una nuova persona (nuovo `sessionId`) e si esportano le partite. Aggiungere questi passi al protocollo.
+5. **Seed del playtest** (`playtest.md`, Preparazione). Mancano i seed effettivi, uno per variante e dimensione.
+6. **Massimo teorico** (`varianti.md`, variante A). Senza caselle bloccate coincide sempre con la griglia intera: decidere se ha senso mostrarlo.
 
 ## Formato di una partita
 
@@ -66,7 +88,7 @@ Ogni partita è un oggetto JSON (`GameRecord` in `packages/engine/src/types.ts`)
   "schemaVersion": 1,
   "id": "p2",
   "retryOf": "p1",
-  "engineVersion": "0.1.0",
+  "engineVersion": "0.2.0",
   "variant": "target",
   "size": { "width": 5, "height": 5 },
   "seed": "esempio",

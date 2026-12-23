@@ -1,4 +1,4 @@
-import type { Offset, Rules, Variant } from './types';
+import type { Offset, Rules } from './types';
 
 /** Mosse del gioco originale: 3 in orizzontale o verticale, 2 in diagonale. */
 export const CLASSIC_MOVES: readonly Offset[] = [
@@ -15,11 +15,11 @@ export const CLASSIC_MOVES: readonly Offset[] = [
 /** Sotto questo lato le mosse classiche non collegano tutte le caselle. */
 export const MIN_BOARD_SIDE = 5;
 
-/** Valori provvisori, in attesa delle regole definitive in docs/. */
-export function defaultRules(variant: Variant): Rules {
+/** Valori del primo playtest. Quali sono decisi e quali provvisori è scritto nel README. */
+export function defaultRules(): Rules {
   return {
     moves: CLASSIC_MOVES,
-    start: variant === 'target' ? 'seeded' : 'free',
+    start: 'seeded',
     blockedCount: 0,
     targetCount: 1,
     minTargetDistance: 3,
