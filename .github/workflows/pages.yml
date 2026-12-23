@@ -9,6 +9,7 @@ on:
     branches: [rework]
     paths:
       - apps/prototype/**
+      - docs/fornace/Briscola.html
       - packages/engine/**
       - package.json
       - package-lock.json
@@ -33,6 +34,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Aggiungi la demo autonoma di Briscola sotto /fornace/
+        run: install -D -m 644 docs/fornace/Briscola.html apps/prototype/dist/fornace/index.html
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push'
         with:

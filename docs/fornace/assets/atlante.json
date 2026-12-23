@@ -1,0 +1,124 @@
+{
+  "frameWidth": 512,
+  "frameHeight": 512,
+  "columns": 3,
+  "rows": 2,
+  "puppet": {
+    "image": "briscola.png",
+    "frames": [
+      {
+        "name": "idle",
+        "pivot": {
+          "x": 273,
+          "y": 456
+        },
+        "spark": {
+          "x": 165,
+          "y": 101
+        }
+      },
+      {
+        "name": "lean",
+        "pivot": {
+          "x": 250,
+          "y": 456
+        },
+        "spark": {
+          "x": 173,
+          "y": 118
+        }
+      },
+      {
+        "name": "crouch",
+        "pivot": {
+          "x": 266,
+          "y": 455
+        },
+        "spark": {
+          "x": 216,
+          "y": 185
+        }
+      },
+      {
+        "name": "jump",
+        "pivot": {
+          "x": 274,
+          "y": 384
+        },
+        "spark": {
+          "x": 171,
+          "y": 62
+        }
+      },
+      {
+        "name": "land",
+        "pivot": {
+          "x": 248,
+          "y": 449
+        },
+        "spark": {
+          "x": 127,
+          "y": 132
+        }
+      },
+      {
+        "name": "recover",
+        "pivot": {
+          "x": 257,
+          "y": 451
+        },
+        "spark": {
+          "x": 129,
+          "y": 89
+        }
+      }
+    ]
+  },
+  "props": {
+    "image": "pedane.png",
+    "frames": [
+      {
+        "name": "idle",
+        "x": 69,
+        "y": 91,
+        "width": 371,
+        "height": 341
+      },
+      {
+        "name": "available",
+        "x": 69,
+        "y": 92,
+        "width": 374,
+        "height": 339
+      },
+      {
+        "name": "visited",
+        "x": 70,
+        "y": 92,
+        "width": 374,
+        "height": 339
+      },
+      {
+        "name": "bell",
+        "x": 112,
+        "y": 69,
+        "width": 301,
+        "height": 378
+      },
+      {
+        "name": "alternate",
+        "x": 65,
+        "y": 85,
+        "width": 382,
+        "height": 347
+      },
+      {
+        "name": "spring",
+        "x": 137,
+        "y": 70,
+        "width": 244,
+        "height": 364
+      }
+    ]
+  }
+}
