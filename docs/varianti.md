@@ -1,6 +1,6 @@
 # Magic Square — brief delle due varianti
 
-Stato: decisioni per il primo playtest, con le scelte ancora aperte indicate come **ipotesi**. Il codice Ionic è un riferimento per le mosse, non una specifica del nuovo gioco. Il motore e il prototipo vanno allineati alle decisioni qui sotto.
+Stato: decisioni per il primo playtest, con le scelte ancora aperte indicate come **ipotesi**. Il codice Ionic è un riferimento per le mosse, non una specifica del nuovo gioco. Motore e prototipo sono stati allineati alle quattro regole principali nella PR «Allinea motore e prototipo alle regole decise».
 
 ## Nucleo comune
 
@@ -12,9 +12,9 @@ Per il primo prototipo suggerisco che i colori delle bombe siano solo decorativi
 
 **Promessa al giocatore:** «Quante caselle riesci a toccare prima di restare senza mosse?» Si tenta di massimizzare la lunghezza del percorso senza ripassare. Una scelta può aprire spazio o chiudere future possibilità; il risultato è immediatamente confrontabile con il proprio tentativo precedente.
 
-**Ciclo deciso per il test:** il seed determina la casella iniziale; a ogni turno si seleziona una destinazione disponibile. Se si visitano tutte le caselle, la partita termina con una vittoria per griglia completata. Se finiscono prima le destinazioni, termina con il numero di caselle visitate, inclusa la prima, e il motivo «nessuna mossa disponibile». Mostrare anche il massimo teorico per quella configurazione, se il risolutore lo fornisce in tempo utile, può distinguere una soluzione ottima da un tentativo migliorabile.
+**Ciclo deciso per il test:** il seed determina la casella iniziale; a ogni turno si seleziona una destinazione disponibile. Se si visitano tutte le caselle, la partita termina con una vittoria per griglia completata. Se finiscono prima le destinazioni, termina con il numero di caselle visitate, inclusa la prima, e il motivo «nessuna mossa disponibile». Nel primo playtest il contatore mostra le caselle toccate, senza aggiungere il massimo teorico: con zero blocchi è sempre 25 sul 5×5 o 49 sul 7×7 e può essere usato nell'analisi dei risultati.
 
-**Decisione:** la partenza è fissata dal seed. Con partenza libera e zero caselle bloccate, cambiare seed lascerebbe invariata la griglia della variante; «Nuovo puzzle» deve quindi usare un nuovo seed da cui ricavare una configurazione di partenza, mentre «Riprova» conserva seed e partenza. Seed diversi potrebbero produrre la stessa partenza: il flusso deve evitare di promettere un tabellone diverso in ogni caso. **Ipotesi da validare:** mostrare il massimo teorico durante la partita e consentire di annullare una mossa.
+**Decisione:** la partenza è fissata dal seed. Con partenza libera e zero caselle bloccate, cambiare seed lascerebbe invariata la griglia della variante; «Nuovo puzzle» deve quindi usare un nuovo seed da cui ricavare una configurazione di partenza, mentre «Riprova» conserva seed e partenza. Seed diversi potrebbero produrre la stessa partenza: il prototipo rigenera il seed se il livello risultante coincide con quello corrente. **Ipotesi da validare in una fase successiva:** consentire di annullare una mossa.
 
 ## Variante B — obiettivo in mosse limitate
 

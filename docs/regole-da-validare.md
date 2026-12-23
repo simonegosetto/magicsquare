@@ -13,7 +13,7 @@ Questo inventario distingue il comportamento osservabile nel codice Ionic da ci�
 | Fine naturale | Dopo ogni mossa successiva alla prima, `isFinished()` cerca una destinazione non visitata; se non ne trova emette `gameFinished` e mostra il conteggio. | Distinguere griglia completata, nessuna mossa, obiettivo raggiunto e budget esaurito. Controllare anche la partenza fissata, che il legacy non controlla subito. |
 | Input illegale | Clic su casella visitata o non presente tra le destinazioni non cambia lo stato; non appare una spiegazione. | Evidenziare le mosse legali e dare un feedback breve per un input non valido. Non registrarlo come mossa nel replay. |
 | Aspetto delle caselle | Ogni casella riceve casualmente uno di cinque colori; l'immagine appare dopo il clic. Il colore non è consultato nella validazione o nel punteggio. | Decidere se eliminare i colori o renderli pura decorazione deterministica da seed. Nessun potere implicito. |
-| Reset | `gameReset()` ricrea griglia e immagini. | «Riprova» conserva seed, regole, livello e partenza; «Nuovo puzzle» sceglie un nuovo seed e la relativa configurazione di partenza. Seed diversi possono portare alla stessa partenza. |
+| Reset | `gameReset()` ricrea griglia e immagini. | «Riprova» conserva seed, regole, livello e partenza; «Nuovo puzzle» sceglie un nuovo seed e scarta un livello identico a quello corrente. |
 | Caselle bloccate | Non compaiono nella griglia legacy. | Decisione: zero caselle bloccate in entrambe le varianti nel primo playtest. Simone riporta 57 griglie non completabili su 60 in una prova 5×5 con sei blocchi; non estendere il risultato ad altri casi. |
 | Multiplayer | Invia coordinate dei clic al server e confronta i punti quando entrambi risultano finiti. | Fuori dal prototipo iniziale; non dedurre da questo regole di tempo o parità per le nuove varianti. |
 
@@ -26,7 +26,7 @@ Questo inventario distingue il comportamento osservabile nel codice Ionic da ci�
 5. Se non esistono mosse legali subito dopo la partenza, la partita termina e mostra «Nessuna mossa disponibile», salvo che la griglia sia già completata.
 6. Nella variante A, visitare tutte le caselle termina con `board_completed` e vittoria, distinto dal vicolo cieco `no_legal_moves`.
 7. Nella variante B, l'ingresso nell'obiettivo all'ultima mossa consentita è vittoria: `targets_reached` precede `move_limit_reached`. Con budget a zero fuori dall'obiettivo è sconfitta. Simone riferisce che il motore applica già questa precedenza.
-8. Con zero caselle bloccate, le configurazioni del primo test sono riproducibili dal seed; «Riprova» mantiene la partenza e «Nuovo puzzle» seleziona un nuovo seed. Controllare nell'UX il caso in cui due seed producano la stessa partenza.
+8. Con zero caselle bloccate, le configurazioni del primo test sono riproducibili dal seed; «Riprova» mantiene la partenza e «Nuovo puzzle» seleziona un nuovo seed, riprovando se il livello coincide con quello corrente.
 9. Seed e stessa sequenza di mosse producono tabellone, stato, esito e motivo finale identici. I tempi registrati descrivono il comportamento del giocatore ma non cambiano la validità delle mosse, **salvo** scelta esplicita di una regola a tempo.
 
 Il formato di seed, mosse e tempi è quello del README scritto da Claude. Questi esempi sono criteri di comportamento e non propongono uno schema alternativo. Nel motore le coordinate partono da 0; nella tabella legacy partono da 1.
