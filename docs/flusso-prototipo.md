@@ -4,15 +4,15 @@ Obiettivo del prototipo: far capire una mossa, far leggere le destinazioni dispo
 
 ## 1. Scelta e preparazione
 
-Schermata iniziale con due pulsanti: «Percorso più lungo» e «Raggiungi l'obiettivo». Dopo la scelta, selezione 5×5 o 7×7 e «Inizia». Prima del tabellone, una frase spiega la variante: «Tocca una casella evidenziata. Non puoi tornare su quelle già usate.» Per la variante B aggiungere «Raggiungi la casella obiettivo entro N mosse». Con i valori attuali del motore, la variante A inizia con «Scegli una casella da cui partire» e tutte le caselle sono disponibili; nella B la partenza è già segnata. **Da validare:** se questa differenza aiuta o confonde.
+Schermata iniziale con due pulsanti: «Percorso più lungo» e «Raggiungi l'obiettivo». Dopo la scelta, selezione 5×5 o 7×7 e «Inizia». Il seed determina la partenza in entrambe le varianti e il primo tabellone la mostra già segnata. Una frase spiega: «Parti dalla casella segnata. Tocca una destinazione evidenziata. Non puoi tornare su quelle già usate.» Per la variante B aggiungere «Raggiungi la casella obiettivo entro N mosse». Nel primo playtest non ci sono caselle bloccate.
 
 ## 2. Durante la partita
 
 - Sul tabellone: percorso già percorso, casella corrente distinta, destinazioni legali evidenziate; obiettivo distinto nella variante B. Una casella non raggiungibile non deve sembrare premibile.
-- Accanto al tabellone: variante A «Caselle toccate: X»; variante B «Mosse rimaste: N» e «Obiettivo: [casella]». Il budget non cambia quando si seleziona la partenza, **se** si conferma che conta solo le transizioni.
+- Accanto al tabellone: variante A «Caselle toccate: X»; variante B «Mosse rimaste: N» e «Obiettivo: [casella]». La partenza è già segnata e conta tra le caselle visitate, ma non consuma una mossa del budget.
 - Dopo una mossa valida: aggiornare posizione, percorso, contatore e destinazioni nello stesso passaggio. Registrare mossa e tempo nel formato comune.
 - Su input non valido: non cambiare stato; mostrare per un istante «Scegli una casella evidenziata» oppure «Casella già usata». Il formato di registrazione del README prevede `rejectedMoves` separato dalle mosse accettate.
-- Se le destinazioni sono zero, passare subito al risultato. Se l'obiettivo viene raggiunto o il budget arriva a zero, valutare l'esito con la priorità fissata nelle regole.
+- Dopo ogni salto, valutare prima la vittoria: griglia completata nella variante A oppure obiettivo raggiunto nella B. Nella B, raggiungere l'obiettivo con l'ultima mossa è vittoria anche se il budget arriva a zero. Solo dopo valutare budget esaurito e assenza di destinazioni.
 
 ## 3. Risultato e riprova
 
@@ -20,12 +20,13 @@ Titolo e motivo esplicito, non solo il punteggio:
 
 | Situazione | Titolo di prova | Motivo mostrato |
 | --- | --- | --- |
+| Variante A, `board_completed` | «Griglia completata» | «Hai visitato tutte le caselle.» |
 | Variante A senza destinazioni | «Percorso concluso» | «Da questa casella non restano mosse disponibili.» |
-| Variante B, obiettivo raggiunto | «Obiettivo raggiunto» | «Hai raggiunto la casella obiettivo in X mosse.» |
+| Variante B, obiettivo raggiunto, anche all'ultima mossa | «Obiettivo raggiunto» | «Hai raggiunto la casella obiettivo in X mosse.» |
 | Variante B, budget esaurito | «Mosse finite» | «Hai usato tutte le N mosse senza raggiungere l'obiettivo.» |
 | Variante B, bloccato prima del budget | «Nessuna mossa disponibile» | «Non ci sono caselle raggiungibili non ancora usate.» |
 
-Mostrare percorso finale, mosse usate e seed identificabile senza richiedere al giocatore di interpretarlo. Due azioni: «Riprova questo puzzle» (stesso seed e stessa partenza/obiettivo/budget) e «Nuovo puzzle» (nuovo seed). Per la variante A mostrare anche «Hai migliorato il tentativo precedente di X caselle» solo se esiste un tentativo confrontabile sullo stesso seed.
+Mostrare percorso finale, mosse usate e seed identificabile senza richiedere al giocatore di interpretarlo. Due azioni: «Riprova questo puzzle» conserva seed, partenza, obiettivo e budget; «Nuovo puzzle» seleziona un nuovo seed da cui ricavare la nuova configurazione di partenza. Se due seed producono la stessa partenza e nessun altro elemento cambia, l'interfaccia non deve presentare il secondo come una griglia visibilmente diversa; si può offrire un'altra generazione senza imporre qui come individuare la collisione. Per la variante A mostrare anche «Hai migliorato il tentativo precedente di X caselle» solo se esiste un tentativo confrontabile sullo stesso seed.
 
 ## Stati minimi da coprire
 
