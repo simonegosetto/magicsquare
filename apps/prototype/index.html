@@ -4,12 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#151e2d" />
+    <meta name="theme-color" content="#1a0e12" />
     <title>Magic Square · prototipo</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <section id="setup" class="screen">
+      <div class="hero" aria-hidden="true"></div>
       <h1>Magic Square</h1>
       <div class="row" role="group" aria-label="Gioco">
         <button type="button" data-variant="longest-path">Percorso più lungo</button>
@@ -19,6 +20,7 @@
         <div class="row" role="group" aria-label="Griglia">
           <button type="button" data-side="5">5×5</button>
           <button type="button" data-side="7">7×7</button>
+          <button type="button" data-side="10">10×10 · Storica</button>
         </div>
         <button type="button" id="start" class="primary">Inizia</button>
       </div>
@@ -38,9 +40,18 @@
     <section id="game" class="screen" hidden>
       <header>
         <p id="goal"></p>
-        <p id="counter" aria-live="polite"></p>
+        <button type="button" id="sound" aria-label="Suoni" aria-pressed="false" title="Suoni">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3Z" />
+            <path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14" />
+            <path class="off" d="M16 10l5 5m0-5-5 5" />
+          </svg>
+        </button>
       </header>
-      <main id="board"></main>
+      <main id="board">
+        <div id="tiles" role="group" aria-label="Pedane"></div>
+        <p id="counter" aria-live="polite"></p>
+      </main>
       <footer>
         <div id="message" role="status">
           <h2 id="title"></h2>

@@ -12,14 +12,17 @@ export function mountBoard(parent: HTMLElement): Promise<BoardScene> {
     height: Math.max(1, Math.round(parent.clientHeight * dpr)),
   });
   const scene = new BoardScene();
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     scene.onReady = () => resolve(scene);
+    scene.onLoadError = () => reject(new Error('Grafica non caricata'));
     const game = new Phaser.Game({
       type: Phaser.AUTO,
       parent,
       transparent: true,
       banner: false,
       audio: { noAudio: true },
+      // Le tavole sono molto più grandi delle pedane: senza mipmap i bordi sfarfallano.
+      render: { mipmapFilter: 'LINEAR_MIPMAP_LINEAR' },
       scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr, ...size() },
       scene,
     });

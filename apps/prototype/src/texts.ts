@@ -1,11 +1,14 @@
 import { jumpCount, type GameState, type MoveError } from '@magicsquare/engine';
 
-/** Testi per chi gioca. Vengono da docs/flusso-prototipo.md: si cambiano prima lì. */
+/** Testi per chi gioca. Vengono da docs/flusso-prototipo.md; la campanella da docs/fornace/README.md. */
 
 const cells = (n: number): string => `${n} ${n === 1 ? 'casella' : 'caselle'}`;
 const jumps = (n: number): string => `${n} ${n === 1 ? 'mossa' : 'mosse'}`;
 
 export const SETUP_ERROR = 'Non è stato possibile preparare il puzzle. Scegli un\'altra griglia o un altro seed e riprova.';
+
+export const LOADING = 'La fornace si scalda…';
+export const LOAD_ERROR = 'Non è stato possibile caricare la grafica. Controlla la connessione e ricarica la pagina.';
 
 export const INTRO =
   'Parti dalla casella segnata. Tocca una destinazione evidenziata. Non puoi tornare su quelle già usate.';
@@ -13,12 +16,16 @@ export const INTRO =
 export function goalText({ variant, level }: GameState): string {
   if (variant === 'longest-path') return 'Quante caselle riesci a toccare prima di restare senza mosse?';
   return level.moveLimit === null
-    ? 'Raggiungi la casella obiettivo'
-    : `Raggiungi la casella obiettivo entro ${jumps(level.moveLimit)}`;
+    ? 'Raggiungi la campanella'
+    : `Raggiungi la campanella entro ${jumps(level.moveLimit)}`;
 }
 
 export function counterText(state: GameState): string {
-  if (state.variant === 'longest-path') return `Caselle toccate: ${state.path.length}`;
+  if (state.variant === 'longest-path') {
+    // Sulla griglia storica il traguardo delle 100 caselle fa parte del gioco.
+    const total = state.size.width * state.size.height;
+    return `Caselle toccate: ${state.path.length}${total === 100 ? ' / 100' : ''}`;
+  }
   const { moveLimit } = state.level;
   return moveLimit === null ? `Mosse usate: ${jumpCount(state)}` : `Mosse rimaste: ${moveLimit - jumpCount(state)}`;
 }
@@ -42,7 +49,7 @@ export function endTexts(state: GameState, previousVisited: number | undefined):
       case 'board_completed':
         return ['Griglia completata', 'Hai visitato tutte le caselle.'];
       case 'targets_reached':
-        return ['Obiettivo raggiunto', `Hai raggiunto la casella obiettivo in ${jumps(result.jumps)}.`];
+        return ['Obiettivo raggiunto', `Hai raggiunto la campanella in ${jumps(result.jumps)}.`];
       case 'move_limit_reached':
         return ['Mosse finite', `Hai usato tutte le ${jumps(level.moveLimit ?? result.jumps)} senza raggiungere l'obiettivo.`];
       case 'no_legal_moves':
