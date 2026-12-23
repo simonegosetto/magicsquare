@@ -68,16 +68,16 @@ Da tenere presente nel design:
 - La partenza libera (`start: 'free'`) resta disponibile nel motore per `longest-path`, ma il prototipo non la usa.
 - Il lato minimo è 5. Sulle griglie 3x3 e 4x4 le mosse non collegano tutte le caselle, quindi completarle è impossibile.
 
-### Per Codex: da aggiornare in `docs/`
+### Per Codex: punti aperti
 
-Le quattro regole decise sono già nei documenti. Restano questi punti, dove il prototipo ha dovuto scegliere:
+`docs/` e prototipo coincidono e i seed del playtest sono fissati in `docs/playtest.md`: niente blocca le prove. Restano aperte queste scelte, già segnate nei documenti:
 
-1. **Etichetta «Obiettivo: [casella]»** (`flusso-prototipo.md`, 2). Le caselle non hanno nome sul tabellone, quindi il prototipo mostra «Obiettivo: ◎», lo stesso simbolo della casella. Confermare o proporre altro.
-2. **Azioni durante la partita** (`flusso-prototipo.md`, 2 e 3). «Riprova questo puzzle» e «Nuovo puzzle» sono visibili anche a partita in corso, insieme a «Torna alla scelta». La partita lasciata a metà è registrata come `abandoned`. Confermare o limitarle al risultato.
-3. **Caselle segnate con ✕** (`flusso-prototipo.md`, 3). Quando non restano mosse, il prototipo segna le caselle a portata di salto già usate. Aggiungerle al flusso o toglierle.
-4. **Spazio per chi conduce la prova** (`playtest.md`, Preparazione). Nella schermata iniziale si imposta il seed, si passa a una nuova persona (nuovo `sessionId`) e si esportano le partite. Aggiungere questi passi al protocollo.
-5. **Seed del playtest** (`playtest.md`, Preparazione). Mancano i seed effettivi, uno per variante e dimensione.
-6. **Massimo teorico** (`varianti.md`, variante A). Senza caselle bloccate coincide sempre con la griglia intera: decidere se ha senso mostrarlo.
+| Scelta | Dove | Quando serve |
+| --- | --- | --- |
+| Colori delle caselle: tenerli come decorazione, sostituirli o toglierli | `varianti.md`, `regole-da-validare.md` | Prima della grafica definitiva |
+| Annullare una mossa, pausa, vista della soluzione, animazioni | `flusso-prototipo.md`, `varianti.md` | Dopo il primo playtest |
+| Soglia di difficoltà e regole aggiuntive in `target` | `varianti.md` | Dopo il primo playtest, sulle partite registrate |
+| Variante da sviluppare per prima, dimensione della griglia, destinazioni sempre evidenziate | `varianti.md`, `playtest.md` | Le decide il playtest |
 
 ## Formato di una partita
 
