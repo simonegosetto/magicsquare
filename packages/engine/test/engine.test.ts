@@ -222,7 +222,7 @@ describe('partite registrate', () => {
 
   it('l\'esempio del README è valido', () => {
     const readme = readFileSync(new URL('../../../README.md', import.meta.url), 'utf8');
-    const record = JSON.parse(/```json\n([\s\S]*?)```/.exec(readme)![1]!) as GameRecord;
+    const record = JSON.parse(/```json\r?\n([\s\S]*?)```/.exec(readme)![1]!) as GameRecord;
     expect(replayGame(record).ok).toBe(true);
     const { variant, size: boardSize, seed, rules } = record;
     expect(createGame({ variant, size: boardSize, seed, rules }).level).toEqual(record.level);
