@@ -1,0 +1,56 @@
+# Pubblica il prototipo su GitHub Pages a ogni modifica su rework.
+# Richiede, nelle impostazioni del repository:
+# - Pages › Source: GitHub Actions
+# - Environments › github-pages › Deployment branches: rework
+name: Pubblica il prototipo
+
+on:
+  push:
+    branches: [rework]
+    paths:
+      - apps/prototype/**
+      - packages/engine/**
+      - package.json
+      - package-lock.json
+      - tsconfig.base.json
+      - .github/workflows/pages.yml
+  pull_request:
+    branches: [rework]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push'
+        with:
+          path: apps/prototype/dist
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
