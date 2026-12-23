@@ -1,6 +1,6 @@
 {
   "name": "@magicsquare/prototype",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@magicsquare/engine": "0.1.0",
+    "@magicsquare/engine": "0.2.0",
     "phaser": "^4.3.0"
   },
   "devDependencies": {

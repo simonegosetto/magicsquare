@@ -18,7 +18,7 @@ export interface BoardSize {
 /** `longest-path`: toccare più caselle possibile. `target`: raggiungere gli obiettivi con poche mosse. */
 export type Variant = 'longest-path' | 'target';
 
-/** Regole configurabili. I valori predefiniti sono in `defaultRules`; quelli provvisori sono elencati nel README. */
+/** Regole configurabili. I valori predefiniti sono in `defaultRules`; nel README quali sono decisi e quali provvisori. */
 export interface Rules {
   /** Salti consentiti. */
   readonly moves: readonly Offset[];

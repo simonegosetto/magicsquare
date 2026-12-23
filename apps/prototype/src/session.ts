@@ -17,12 +17,18 @@ export function randomId(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** Corto, perché chi conduce la prova possa leggerlo e riscriverlo. */
+export const randomSeed = (): string => randomId().slice(0, 6);
+
 export interface SessionOptions {
   readonly variant: Variant;
   readonly side: number;
+  readonly seed: string;
   readonly playerId: string;
-  /** Partita da ripetere sulla stessa griglia. */
-  readonly retry?: { readonly id: string; readonly seed: string };
+  /** Tentativo di cui questo è una ripetizione, sullo stesso seed. */
+  readonly retryOf?: string;
+  /** Caselle toccate nell'ultimo tentativo finito sullo stesso seed. */
+  readonly previousVisited?: number;
 }
 
 /** Una partita in corso, con i tempi e i tocchi non validi che servono per registrarla. */
@@ -35,11 +41,11 @@ export class Session {
   private readonly rejected: RejectedMove[] = [];
   private endedAt: number | null = null;
 
-  constructor(private readonly options: SessionOptions) {
+  constructor(readonly options: SessionOptions) {
     this.state = createGame({
       variant: options.variant,
       size: { width: options.side, height: options.side },
-      seed: options.retry?.seed ?? randomId(),
+      seed: options.seed,
     });
   }
 
@@ -57,6 +63,23 @@ export class Session {
     return null;
   }
 
+  /** Stesso puzzle, nuovo tentativo. */
+  retryOptions(): SessionOptions {
+    const previousVisited = this.state.result?.visited ?? this.options.previousVisited;
+    return { ...this.options, retryOf: this.id, ...(previousVisited !== undefined && { previousVisited }) };
+  }
+
+  /** Nuovo seed. Seed diversi possono dare la stessa partenza: in quel caso ne prova un altro. */
+  newPuzzleOptions(): SessionOptions {
+    const { variant, side, playerId } = this.options;
+    const current = JSON.stringify(this.state.level);
+    let options: SessionOptions;
+    do {
+      options = { variant, side, playerId, seed: randomSeed() };
+    } while (JSON.stringify(new Session(options).state.level) === current);
+    return options;
+  }
+
   /** Falso finché nessuno ha toccato la griglia: una partita così non va registrata. */
   get touched(): boolean {
     return this.moveTimes.length + this.rejected.length > 0;
@@ -64,10 +87,10 @@ export class Session {
 
   /** La partita com'è adesso. Se è ancora in corso risulta abbandonata. */
   toRecord(): GameRecord {
-    const { retry, playerId } = this.options;
+    const { retryOf, playerId } = this.options;
     return createRecord(this.state.result ? this.state : abandonGame(this.state), {
       id: this.id,
-      ...(retry && { retryOf: retry.id }),
+      ...(retryOf !== undefined && { retryOf }),
       sessionId: playerId,
       startedAt: this.startedAt,
       durationMs: this.endedAt ?? this.elapsed(),

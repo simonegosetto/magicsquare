@@ -17,7 +17,7 @@ import {
 } from '../src/index';
 
 const size = { width: 5, height: 5 };
-const longest: GameConfig = { variant: 'longest-path', size, seed: 'a' };
+const longest: GameConfig = { variant: 'longest-path', size, seed: 'a', rules: { start: 'free' } };
 const target: GameConfig = { variant: 'target', size, seed: 'a' };
 const key = ({ x, y }: Cell) => `${x},${y}`;
 const keys = (cells: readonly Cell[]) => cells.map(key).sort();
@@ -125,6 +125,12 @@ describe('generazione dal seed', () => {
     expect(createGame(target)).toEqual(createGame(target));
     const levels = new Set(Array.from({ length: 50 }, (_, i) => JSON.stringify(createGame({ ...target, seed: `${i}` }).level)));
     expect(levels.size).toBeGreaterThan(25);
+  });
+
+  it('in longest-path sceglie la partenza e, senza altre regole, non blocca caselle', () => {
+    const levels = Array.from({ length: 50 }, (_, i) => createGame({ variant: 'longest-path', size, seed: `${i}` }).level);
+    expect(levels.every(({ start, blocked }) => start !== null && blocked.length === 0)).toBe(true);
+    expect(new Set(levels.map(({ start }) => key(start!))).size).toBeGreaterThan(10);
   });
 
   it('non cambia fra una versione e l\'altra senza accorgersene', () => {

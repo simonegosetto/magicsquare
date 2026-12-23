@@ -1,48 +1,61 @@
-import type { GameState, MoveError } from '@magicsquare/engine';
+import { jumpCount, type GameState, type MoveError } from '@magicsquare/engine';
 
-/** Testi per chi gioca. Dicono lo scopo, non come ci si muove: è ciò che la prova deve osservare. */
+/** Testi per chi gioca. Vengono da docs/flusso-prototipo.md: si cambiano prima lì. */
 
-const count = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
-const freeCells = ({ size, level }: GameState): number => size.width * size.height - level.blocked.length;
-const jumps = ({ path }: GameState): number => Math.max(0, path.length - 1);
+const cells = (n: number): string => `${n} ${n === 1 ? 'casella' : 'caselle'}`;
+const jumps = (n: number): string => `${n} ${n === 1 ? 'mossa' : 'mosse'}`;
+
+export const SETUP_ERROR = 'Non è stato possibile preparare il puzzle. Scegli un\'altra griglia o un altro seed e riprova.';
+
+export const INTRO =
+  'Parti dalla casella segnata. Tocca una destinazione evidenziata. Non puoi tornare su quelle già usate.';
 
 export function goalText({ variant, level }: GameState): string {
-  if (variant === 'longest-path') return 'Tocca più caselle che puoi, senza ripassare';
-  const what = level.targets.length === 1 ? 'Raggiungi il bersaglio' : 'Raggiungi tutti i bersagli';
-  return level.moveLimit === null ? `${what} con poche mosse` : `${what} in ${count(level.moveLimit, 'mossa', 'mosse')} al massimo`;
+  if (variant === 'longest-path') return 'Quante caselle riesci a toccare prima di restare senza mosse?';
+  return level.moveLimit === null
+    ? 'Raggiungi la casella obiettivo'
+    : `Raggiungi la casella obiettivo entro ${jumps(level.moveLimit)}`;
 }
 
 export function counterText(state: GameState): string {
-  if (state.variant === 'longest-path') return `Caselle: ${state.path.length} su ${freeCells(state)}`;
+  if (state.variant === 'longest-path') return `Caselle toccate: ${state.path.length}`;
   const { moveLimit } = state.level;
-  return moveLimit === null ? `Mosse: ${jumps(state)}` : `Mosse rimaste: ${moveLimit - jumps(state)}`;
-}
-
-export function endText(state: GameState): string {
-  const { result } = state;
-  if (!result) return '';
-  const touched = `Hai toccato ${count(result.visited, 'casella', 'caselle')} su ${freeCells(state)}.`;
-  switch (result.reason) {
-    case 'board_completed':
-      return `Griglia completata! ${touched}`;
-    case 'targets_reached':
-      return `Bersaglio raggiunto in ${count(result.jumps, 'mossa', 'mosse')}!`;
-    case 'move_limit_reached':
-      return 'Mosse finite: il bersaglio non è stato raggiunto.';
-    case 'no_legal_moves':
-      return `Nessuna mossa rimasta: le caselle segnate con ✕ non si possono più usare.${state.variant === 'longest-path' ? ` ${touched}` : ''}`;
-    case 'player_quit':
-      return 'Partita interrotta.';
-  }
+  return moveLimit === null ? `Mosse usate: ${jumpCount(state)}` : `Mosse rimaste: ${moveLimit - jumpCount(state)}`;
 }
 
 export function rejectionText(error: MoveError): string {
-  switch (error) {
-    case 'cell_already_visited':
-      return 'Questa casella è già stata usata.';
-    case 'cell_blocked':
-      return 'Questa casella è bloccata.';
-    default:
-      return 'Da qui non si arriva a questa casella.';
-  }
+  return error === 'cell_already_visited' ? 'Casella già usata' : 'Scegli una casella evidenziata';
+}
+
+export interface EndTexts {
+  readonly title: string;
+  readonly reason: string;
+  readonly summary: string;
+}
+
+export function endTexts(state: GameState, previousVisited: number | undefined): EndTexts | null {
+  const { result, variant, level, seed } = state;
+  if (!result) return null;
+  const gained = variant === 'longest-path' && previousVisited !== undefined ? result.visited - previousVisited : 0;
+  const [title, reason] = ((): [string, string] => {
+    switch (result.reason) {
+      case 'board_completed':
+        return ['Griglia completata', 'Hai visitato tutte le caselle.'];
+      case 'targets_reached':
+        return ['Obiettivo raggiunto', `Hai raggiunto la casella obiettivo in ${jumps(result.jumps)}.`];
+      case 'move_limit_reached':
+        return ['Mosse finite', `Hai usato tutte le ${jumps(level.moveLimit ?? result.jumps)} senza raggiungere l'obiettivo.`];
+      case 'no_legal_moves':
+        return variant === 'longest-path'
+          ? ['Percorso concluso', 'Da questa casella non restano mosse disponibili.']
+          : ['Nessuna mossa disponibile', 'Non ci sono caselle raggiungibili non ancora usate.'];
+      case 'player_quit':
+        return ['Partita interrotta', ''];
+    }
+  })();
+  return {
+    title,
+    reason: gained > 0 ? `${reason} Hai migliorato il tentativo precedente di ${cells(gained)}.` : reason,
+    summary: `Mosse usate: ${result.jumps} · Seed: ${seed}`,
+  };
 }

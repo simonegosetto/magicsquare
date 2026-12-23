@@ -1,98 +1,164 @@
 import type { Cell, Variant } from '@magicsquare/engine';
 import { mountBoard } from './board';
-import { Session, type SessionOptions } from './session';
+import { randomSeed, Session, type SessionOptions } from './session';
 import { currentPlayer, downloadRecords, loadRecords, newPlayer, saveRecord } from './storage';
-import { counterText, endText, goalText, rejectionText } from './texts';
+import { counterText, endTexts, goalText, INTRO, rejectionText, SETUP_ERROR } from './texts';
 import { toView } from './view';
 
 const $ = <T extends HTMLElement>(selector: string): T => document.querySelector<T>(selector)!;
 const ui = {
+  setup: $('#setup'),
+  setupSize: $('#setup-size'),
+  setupError: $('#setup-error'),
   variants: [...document.querySelectorAll<HTMLButtonElement>('[data-variant]')],
-  goal: $('#goal'),
-  counter: $('#counter'),
-  message: $('#message'),
-  retry: $<HTMLButtonElement>('#retry'),
-  next: $<HTMLButtonElement>('#next'),
-  size: $<HTMLSelectElement>('#size'),
+  sides: [...document.querySelectorAll<HTMLButtonElement>('[data-side]')],
+  seed: $<HTMLInputElement>('#seed'),
+  player: $('#player'),
   saved: $('#saved'),
   export: $<HTMLButtonElement>('#export'),
+  game: $('#game'),
+  goal: $('#goal'),
+  counter: $('#counter'),
+  title: $('#title'),
+  text: $('#text'),
+  summary: $('#summary'),
+  retry: $<HTMLButtonElement>('#retry'),
 };
+const REJECTION_MS = 1500;
 
-const board = await mountBoard($('#board'));
-let variant: Variant = 'longest-path';
+let variant: Variant | null = null;
+let side = 5;
 let playerId = currentPlayer();
-let session: Session;
+let session: Session | null = null;
 let canSave = true;
+let rejectionTimer = 0;
 
-function start(retry?: SessionOptions['retry']): void {
-  session = new Session({ variant, side: Number(ui.size.value), playerId, ...(retry && { retry }) });
-  render(session.state.path.length === 0 ? 'Scegli da dove partire.' : '');
+// ——— Scelta e preparazione ———
+
+function showSetup(error = ''): void {
+  session = null;
+  clearTimeout(rejectionTimer);
+  ui.setup.hidden = false;
+  ui.game.hidden = true;
+  ui.setupError.textContent = error;
+  renderSetup();
+}
+
+function renderSetup(): void {
+  for (const b of ui.variants) b.setAttribute('aria-pressed', String(b.dataset['variant'] === variant));
+  for (const b of ui.sides) b.setAttribute('aria-pressed', String(Number(b.dataset['side']) === side));
+  ui.setupSize.hidden = variant === null;
+  const count = loadRecords().length;
+  ui.player.textContent = `Codice della persona: ${playerId.slice(0, 6)}`;
+  ui.saved.textContent = canSave
+    ? `Partite registrate su questo dispositivo: ${count}`
+    : 'Il browser non permette di salvare le partite. Esci dalla navigazione privata o libera spazio, poi riprova.';
+  ui.export.disabled = count === 0;
+}
+
+// ——— Partita ———
+
+function open(options: () => SessionOptions): void {
+  leave();
+  try {
+    session = new Session(options());
+  } catch (error) {
+    console.error(error);
+    showSetup(SETUP_ERROR);
+    return;
+  }
+  ui.setup.hidden = true;
+  ui.game.hidden = false;
+  renderGame(session);
 }
 
 function onTap(cell: Cell): void {
-  if (session.state.result) return;
+  if (!session || session.state.result) return;
   const error = session.play(cell);
   save();
-  render(error ? rejectionText(error) : '');
-  if (error) board.reject(cell);
+  renderGame(session);
+  if (!error) return;
+  board.reject(cell);
+  ui.text.textContent = rejectionText(error);
+  rejectionTimer = window.setTimeout(() => session && renderText(session), REJECTION_MS);
 }
 
 /** A ogni tocco, non solo alla fine: così resta anche la partita di chi chiude la pagina. */
 function save(): void {
-  if (session.touched) canSave = saveRecord(session.toRecord());
+  if (session?.touched) canSave = saveRecord(session.toRecord());
 }
 
-/** Chiude la partita in corso, che se non è finita resta registrata come abbandonata, e ne apre un'altra. */
-function leaveAnd(open: () => void): () => void {
-  return () => {
-    if (!session.state.result) save();
-    open();
-  };
+/** Una partita lasciata a metà resta registrata come abbandonata. */
+function leave(): void {
+  if (!session?.state.result) save();
 }
 
-function render(message: string): void {
-  const { state } = session;
-  const ended = state.result !== null;
-  for (const button of ui.variants) button.setAttribute('aria-pressed', String(button.dataset['variant'] === variant));
+function renderGame(current: Session): void {
+  const { state } = current;
   ui.goal.textContent = goalText(state);
   ui.counter.textContent = counterText(state);
-  ui.message.textContent = ended ? endText(state) : message;
-  ui.message.dataset['tone'] = ended ? 'end' : 'play';
-  ui.retry.classList.toggle('primary', ended);
-  // Con partenza libera e nessun ostacolo il seed non cambia nulla: una "nuova griglia" sarebbe identica.
-  ui.next.hidden = state.level.start === null && state.level.blocked.length === 0;
-
-  const records = loadRecords();
-  ui.saved.textContent = canSave
-    ? `Partite registrate su questo dispositivo: ${records.length}`
-    : 'Il browser non permette di salvare le partite. Esci dalla navigazione privata o libera spazio, poi riprova.';
-  ui.export.disabled = records.length === 0;
+  if (state.variant === 'target') {
+    // Stesso simbolo e stesso colore della casella sul tabellone.
+    const mark = document.createElement('span');
+    mark.className = 'target';
+    mark.textContent = '◎';
+    ui.counter.append(' · Obiettivo: ', mark);
+  }
+  ui.retry.classList.toggle('primary', state.result !== null);
+  renderText(current);
   board.show(toView(state));
 }
 
-board.onTap = onTap;
-for (const button of ui.variants) {
-  button.addEventListener('click', leaveAnd(() => {
-    variant = button.dataset['variant'] as Variant;
-    start();
-  }));
+function renderText({ state, options }: Session): void {
+  clearTimeout(rejectionTimer);
+  const end = endTexts(state, options.previousVisited);
+  ui.title.textContent = end?.title ?? '';
+  ui.text.textContent = end?.reason ?? (state.path.length <= 1 ? INTRO : '');
+  ui.summary.textContent = end?.summary ?? '';
 }
+
+// ——— Collegamenti ———
+
+const board = await mountBoard($('#board'));
+board.onTap = onTap;
+
+for (const button of ui.variants) {
+  button.addEventListener('click', () => {
+    variant = button.dataset['variant'] as Variant;
+    renderSetup();
+  });
+}
+for (const button of ui.sides) {
+  button.addEventListener('click', () => {
+    side = Number(button.dataset['side']);
+    renderSetup();
+  });
+}
+$('#start').addEventListener('click', () => {
+  const chosen = variant;
+  if (chosen) open(() => ({ variant: chosen, side, playerId, seed: ui.seed.value.trim() || randomSeed() }));
+});
 ui.retry.addEventListener('click', () => {
-  if (!session.touched) return;
-  leaveAnd(() => start({ id: session.id, seed: session.state.seed }))();
+  // Senza tocchi il puzzle è già com'era all'inizio.
+  const current = session;
+  if (current?.touched) open(() => current.retryOptions());
 });
-ui.next.addEventListener('click', leaveAnd(() => start()));
-ui.size.addEventListener('change', leaveAnd(() => start()));
-$('#new-player').addEventListener('click', leaveAnd(() => {
+$('#next').addEventListener('click', () => {
+  const current = session;
+  if (current) open(() => current.newPuzzleOptions());
+});
+$('#back').addEventListener('click', () => {
+  leave();
+  showSetup();
+});
+$('#new-player').addEventListener('click', () => {
   playerId = newPlayer();
-  start();
-}));
-ui.export.addEventListener('click', () => {
-  if (!session.state.result) save();
-  downloadRecords(loadRecords());
+  variant = null;
+  renderSetup();
 });
+ui.export.addEventListener('click', () => downloadRecords(loadRecords()));
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && !session.state.result) save();
+  if (document.hidden) leave();
 });
 
-start();
+showSetup();

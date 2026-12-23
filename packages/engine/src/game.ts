@@ -7,7 +7,7 @@ import type { BoardSize, Cell, EndReason, GameConfig, GameState, MoveError, Move
 /** Crea la partita. Stessa configurazione e stesso seed danno sempre lo stesso stato. */
 export function createGame(config: GameConfig): GameState {
   const { variant, size, seed } = config;
-  const rules: Rules = { ...defaultRules(variant), ...config.rules };
+  const rules: Rules = { ...defaultRules(), ...config.rules };
   validateSize(size);
   validateRules(variant, size, rules, config.level !== undefined);
 
