@@ -62,11 +62,21 @@ Si cambiano da `Rules` (`packages/engine/src/types.ts`).
 
 Da tenere presente nel design:
 
-- Senza caselle bloccate il seed decide solo la partenza in `longest-path` (25 possibili su 5x5, 49 su 7x7) e partenza più obiettivo in `target`. Seed diversi possono quindi dare lo stesso puzzle: «Nuovo puzzle» nel prototipo scarta quelli uguali al puzzle in corso.
-- In `longest-path` la griglia si può completare da qualunque partenza, sia su 5x5 sia su 7x7, verificato con il risolutore. Il massimo teorico è quindi sempre 25 o 49.
+- Senza caselle bloccate il seed decide solo la partenza in `longest-path` (25 possibili su 5x5, 49 su 7x7, 100 su 10x10) e partenza più obiettivo in `target`. Seed diversi possono quindi dare lo stesso puzzle: «Nuovo puzzle» nel prototipo scarta quelli uguali al puzzle in corso.
+- In `longest-path` la griglia si può completare da qualunque partenza, su 5x5, 7x7 e 10x10. Le prime due sono verificate con il risolutore, la 10x10 trovando un percorso completo da ognuna delle 100 partenze. Il massimo teorico è quindi sempre 25, 49 o 100.
 - In `target` il limite di mosse è la distanza minima più `moveSlack`, quindi ogni puzzle generato ha una soluzione.
 - La partenza libera (`start: 'free'`) resta disponibile nel motore per `longest-path`, ma il prototipo non la usa.
 - Il lato minimo è 5. Sulle griglie 3x3 e 4x4 le mosse non collegano tutte le caselle, quindi completarle è impossibile.
+
+### Grafica del prototipo
+
+Segue lo studio «Briscola nella Fornace» in `docs/fornace/`: fondale, pedane, campanella, pose e tempi del salto sono gli stessi, ridisegnati con Phaser.
+
+- Le immagini in `apps/prototype/src/assets/` sono le tavole di `docs/fornace/assets/` in WebP, con spazio vuoto fino a 2048 × 1024 per le mipmap. Se cambia una tavola vanno rigenerate, e i ritagli in `stage.ts` riallineati ad `atlante.json`.
+- Il tempo registrato è quello del tocco. Contatore, mosse ed esito si aggiornano all'atterraggio, 605 ms dopo.
+- I tocchi durante il volo non contano e non finiscono in `rejectedMoves`. I tempi fra una mossa e l'altra comprendono quindi almeno 605 ms di animazione, tranne con il movimento ridotto.
+- Le caselle visitate mostrano le impronte al posto del numero della mossa.
+- La griglia 10×10 storica si sceglie in entrambe le varianti, per la fase libera.
 
 ### Per Codex: punti aperti
 
@@ -74,8 +84,9 @@ Da tenere presente nel design:
 
 | Scelta | Dove | Quando serve |
 | --- | --- | --- |
-| Colori delle caselle: tenerli come decorazione, sostituirli o toglierli | `varianti.md`, `regole-da-validare.md` | Prima della grafica definitiva |
-| Annullare una mossa, pausa, vista della soluzione, animazioni | `flusso-prototipo.md`, `varianti.md` | Dopo il primo playtest |
+| Riallineare allo studio della fornace: campanella al posto di ◎, 10×10 nella scelta, animazioni, audio | `flusso-prototipo.md` | Prima del playtest |
+| Colori delle caselle del vecchio gioco: lo studio della fornace non li usa, confermare che si tolgono | `varianti.md`, `regole-da-validare.md` | Prima della grafica definitiva |
+| Annullare una mossa, pausa, vista della soluzione | `flusso-prototipo.md`, `varianti.md` | Dopo il primo playtest |
 | Soglia di difficoltà e regole aggiuntive in `target` | `varianti.md` | Dopo il primo playtest, sulle partite registrate |
 | Variante da sviluppare per prima, dimensione della griglia, destinazioni sempre evidenziate | `varianti.md`, `playtest.md` | Le decide il playtest |
 
